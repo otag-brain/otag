@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Otag</title>
+<!--
+  Otag card, shown in chat as an artifact. An AI copies this whole file and changes ONLY the
+  JSON inside <script id="otag-data">. Nothing else. Inside the JSON, write every "<" as
+  "\u003c", so no text can close the script tag. The page draws the card from that data with
+  textContent, so text from thoughts is never treated as markup.
+
+  kind: "answer" (thoughts that answer a question), "saved" (what was just saved),
+        "reminder" (a reminder that was set), "document" (a document sent to the phone),
+        "connections" (one thought and what it connects to).
+  items[]: title (required), summary, labels[], date (YYYY-MM-DD),
+           remind_at (ISO 8601), strength (0..1, connections), why ("linked", "same label"…).
+-->
+<script type="application/json" id="otag-data">
+{
+  "kind": "answer",
+  "heading": "What you decided about the studio",
+  "items": [
+    { "title": "Signed the Moda lease", "summary": "Moda studio lease signed: 2 years, keys on 1 December.", "labels": ["ceramics-studio", "decision"], "date": "2026-11-03" },
+    { "title": "Kiln: electric, 7 cubic feet", "summary": "Electric kiln over gas: no permit needed and fits the Moda vent.", "labels": ["ceramics-studio", "decision"], "date": "2026-10-05" }
+  ]
+}
+</script>
+<style>
+  :root { --orange:#FF6A1F; --ink:#1A1714; --paper:#F6F4EF; --muted:#6B655C; --peach:#FFE6D8; --peach-text:#8A2F00; --line:#E4DFD6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.45 Inter, -apple-system, system-ui, sans-serif; }
+  .card { max-width: 560px; margin: 0 auto; padding: 18px 16px 14px; }
+  .top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .tile { width: 30px; height: 30px; border-radius: 8px; background: var(--orange); display: grid; place-items: center; flex: none; }
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  h1 { font: 700 21px/1.2 "Space Grotesk", Inter, system-ui, sans-serif; letter-spacing: -.01em; margin: 0 0 12px; }
+  .items { display: flex; flex-direction: column; gap: 8px; }
+  .item { background: #fff; border-radius: 16px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start; }
+  .item .body { flex: 1; min-width: 0; }
+  .t { font-weight: 600; font-size: 15px; }
+  .s { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .chip { background: var(--peach); color: var(--peach-text); border-radius: 8px; padding: 2px 8px; font-weight: 500; }
+  .time { font: 700 26px/1.1 "Space Grotesk", Inter, system-ui, sans-serif; }
+  .bars { display: flex; gap: 3px; flex: none; padding-top: 3px; }
+  .bars span { width: 6px; height: 16px; border-radius: 3px; background: var(--line); }
+  .bars span.on { background: var(--orange); }
+  .foot { margin-top: 12px; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="top">
+    <div class="tile" aria-hidden="true">
+      <svg viewBox="-25 -45 1100 1100" width="22" height="22"><g fill="none" stroke="#fff" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"><path d="M343 312 A245 245 0 1 0 543 259"/><path d="M343 312 C380 280 440 262 462 225 C490 180 478 75 420 72 C370 70 342 105 338 155 C334 190 322 208 300 220"/><path d="M334 175 C280 145 205 170 188 240 C182 270 190 295 205 315 C135 345 95 420 95 500 C95 580 135 640 192 672 C178 715 182 790 237 830 C275 858 318 866 355 852 C362 905 402 935 448 935 C490 935 500 905 500 872 V745"/><path d="M555 48 A455 455 0 0 1 555 952"/><path d="M590 120 V198 A315 315 0 0 1 804 418 H876"/><path d="M879 567 A385 385 0 0 1 632 862 V935"/></g></svg>
+    </div>
+    <div class="eyebrow" id="eyebrow">Otag</div>
+  </div>
+  <h1 id="heading" hidden></h1>
+  <div class="items" id="items"></div>
+  <div class="foot" id="foot"></div>
+</main>
+<script>
+(function () {
+  var data;
+  try { data = JSON.parse(document.getElementById("otag-data").textContent); } catch (e) { data = { items: [] }; }
+  var eyebrows = { answer: "From your brain", saved: "Saved to your brain", reminder: "Reminder set",
+                   document: "Sent to your phone", connections: "Connections" };
+  var kind = eyebrows[data.kind] ? data.kind : "answer";
+  document.getElementById("eyebrow").textContent = "Otag · " + eyebrows[kind];
+  if (data.heading) { var h = document.getElementById("heading"); h.textContent = String(data.heading); h.hidden = false; }
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
+  function when(iso) {
+    var d = new Date(iso); if (isNaN(d)) return String(iso);
+    return d.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  }
+
+  var list = document.getElementById("items");
+  (Array.isArray(data.items) ? data.items : []).slice(0, 8).forEach(function (it) {
+    if (!it || !it.title) return;
+    var row = el("div", "item"), body = el("div", "body");
+    if (kind === "reminder" && it.remind_at) body.appendChild(el("div", "time", when(it.remind_at)));
+    body.appendChild(el("div", "t", it.title));
+    if (it.summary) body.appendChild(el("div", "s", it.summary));
+    var meta = el("div", "meta");
+    (Array.isArray(it.labels) ? it.labels : []).slice(0, 4).forEach(function (l) { meta.appendChild(el("span", "chip", l)); });
+    if (it.why) meta.appendChild(el("span", null, it.why));
+    if (it.date) meta.appendChild(el("span", null, it.date));
+    if (meta.childNodes.length) body.appendChild(meta);
+    row.appendChild(body);
+    if (kind === "connections" && typeof it.strength === "number") {
+      var bars = el("div", "bars"), n = it.strength >= 0.75 ? 3 : it.strength >= 0.5 ? 2 : 1;
+      bars.setAttribute("aria-label", ["", "Weak", "Medium", "Strong"][n] + " connection");
+      for (var i = 0; i < 3; i++) bars.appendChild(el("span", i < n ? "on" : ""));
+      row.appendChild(bars);
+    }
+    list.appendChild(row);
+  });
+
+  var foot = { answer: "From your Otag brain.", saved: "Saved to your Otag brain.",
+               reminder: "The Otag app notifies you after its next sync.", document: "Appears under From your AI in the Otag app after its next sync.",
+               connections: "Connections are computed by the Otag app on your phone." };
+  document.getElementById("foot").textContent = foot[kind];
+})();
+</script>
+</body>
+</html>
