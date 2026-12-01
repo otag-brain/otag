@@ -1,0 +1,21 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap");
+
+:root {
+  --paper: #F6F4EF; --ink: #1A1714; --muted: #6B655C; --orange: #FF6A1F;
+  --accent-text: #B83F00; --border: #E4DFD6;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #1A1714; --ink: #F6F4EF; --muted: #A9A196; --accent-text: #FFB48A; --border: #3A342D; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 Inter, system-ui, sans-serif; }
+main { max-width: 680px; margin: 0 auto; padding: 48px 20px 80px; }
+.eyebrow { font: 600 13px/1 Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-text); margin: 0 0 12px; }
+h1 { font: 700 40px/1.1 "Space Grotesk", sans-serif; margin: 0; }
+h2 { font: 700 22px/1.2 "Space Grotesk", sans-serif; margin: 40px 0 8px; }
+.updated { color: var(--muted); font-size: 14px; margin: 8px 0 28px; }
+.lead { font-size: 18px; padding: 16px 18px; border-left: 4px solid var(--orange); background: color-mix(in srgb, var(--orange) 8%, transparent); border-radius: 0 12px 12px 0; }
+ul { padding-left: 20px; }
+li { margin: 6px 0; }
+a { color: var(--accent-text); }
+code { font-size: 14px; }
